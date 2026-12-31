@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cab book — Srinagar</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#111a29;--muted:#91a0b5;--line:#263449;--accent:#69e0b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#18314a 0,transparent 35%),var(--bg);color:#f4f7fb;font:16px/1.5 system-ui,Arial,sans-serif}
+main{max-width:950px;margin:auto;padding:25px 18px 55px}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:25px;font-weight:850}.logo span,.accent{color:var(--accent)}.tag{font-size:12px;color:var(--accent)}
+.hero{padding:45px 0 24px}.hero h1{font-size:clamp(38px,7vw,62px);line-height:1.02;letter-spacing:-.05em;margin:10px 0}.hero p,.muted{color:var(--muted)}
+.panel{background:linear-gradient(145deg,#141f30,#0e1725);border:1px solid var(--line);border-radius:20px;padding:22px}
+label{display:block;font-size:13px;color:#c4cfdd;margin:12px 0 7px}input,select{width:100%;background:#09111e;color:white;border:1px solid var(--line);border-radius:11px;padding:14px;font:inherit}input:focus,select:focus{outline:2px solid #69e0b155;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}button{border:0;border-radius:11px;padding:13px 16px;background:var(--accent);color:#062016;font-weight:750;font-size:14px;cursor:pointer}button.secondary{background:#263449;color:white}button:disabled{opacity:.55;cursor:not-allowed}
+#status{font-size:13px;color:var(--muted);margin:12px 0 0;overflow-wrap:anywhere}
+.results{display:none}.head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:28px 2px 12px}.head h2{margin:0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px}.card.best{border-color:var(--accent);box-shadow:0 0 0 1px #69e0b122}.provider{font-weight:800}.pill{font-size:11px;color:var(--accent);background:#12352d;padding:4px 8px;border-radius:20px}.price{font-size:28px;font-weight:850;margin:15px 0 2px}.small{font-size:12px;color:var(--muted)}.card button{width:100%;margin-top:15px}.notice{margin-top:17px;padding:14px;border:1px solid #6b5427;background:#2a2112;color:#f4d99c;border-radius:13px;font-size:13px}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(max-width:680px){.grid,.cards{grid-template-columns:1fr}.hero{padding-top:32px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="logo">cab<span>book.</span></div><div class="tag">SRINAGAR • KASHMIR</div></header>
+<section class="hero"><div class="accent">YOUR LOCAL RIDE COMPARISON</div><h1>Find a ride.<br><span class="accent">Compare the fare.</span></h1><p>Set your pickup, choose a destination and compare demonstration fares.</p></section>
+
+<section class="panel">
+  <label for="pickup">Pickup location</label>
+  <input id="pickup" placeholder="Tap Use my location or type your area">
+  <div class="actions"><button id="locate" type="button">◎ Use my precise location</button></div>
+  <p id="status" aria-live="polite">Your browser will ask permission before sharing GPS location. You can also type your pickup area.</p>
+
+  <label for="destination">Choose destination in Srinagar</label>
+  <input id="destination" list="places" placeholder="Type or choose a destination">
+  <datalist id="places">
+    <option value="Dal Lake"></option><option value="Lal Chowk"></option>
+    <option value="Hazratbal Shrine"></option><option value="Srinagar Airport"></option>
+    <option value="Nishat Bagh"></option><option value="Shalimar Bagh"></option>
+    <option value="Srinagar Railway Station"></option><option value="Jamia Masjid"></option>
+    <option value="Pari Mahal"></option><option value="Boulevard Road"></option>
+  </datalist>
+  <div class="actions"><button id="compare" type="button">Compare sample fares</button></div>
+</section>
+
+<section class="results" id="results">
+  <div class="head"><h2>Ride options</h2><span class="small">Demo estimates only</span></div>
+  <p class="muted" id="trip"></p>
+  <div class="cards">
+    <article class="card best"><div class="provider">Local cab</div><span class="pill">Lowest demo fare</span><div class="price">₹120</div><div class="small">Sample price · availability not checked</div><button disabled>Live booking not connected</button></article>
+    <article class="card"><div class="provider">Rapido</div><div class="price">₹145</div><div class="small">Sample price · availability not checked</div><button disabled>Live booking not connected</button></article>
+    <article class="card"><div class="provider">Ola</div><div class="price">₹180</div><div class="small">Sample price · availability not checked</div><button disabled>Live booking not connected</button></article>
+  </div>
+  <div class="notice"><b>Demo only:</b> These are made-up example fares, not live prices or confirmed available rides. Actual booking requires authorised integrations with each cab provider. Do not use these prices to plan a real ride.</div>
+</section>
+<footer>Cab book · Srinagar, Kashmir</footer>
+</main>
+<script>
+const pickup = document.getElementById('pickup');
+const destination = document.getElementById('destination');
+const statusText = document.getElementById('status');
+const results = document.getElementById('results');
+
+document.getElementById('locate').addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    statusText.textContent = 'GPS location is not supported in this browser. Please type your pickup area.';
+    return;
+  }
+  statusText.textContent = 'Waiting for location permission…';
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const accuracy = Math.round(position.coords.accuracy);
+      pickup.value = `GPS: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+      statusText.textContent = `Location received. Browser accuracy estimate: about ${accuracy} metres. Choose your destination below.`;
+    },
+    error => {
+      const messages = {
+        1: 'Location permission was denied. Allow location access in your browser settings, or type your pickup area.',
+        2: 'Your location could not be determined. Try again outdoors or type your pickup area.',
+        3: 'Location request timed out. Please try again.'
+      };
+      statusText.textContent = messages[error.code] || 'Could not get your location. Please type your pickup area.';
+    },
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+  );
+});
+
+document.getElementById('compare').addEventListener('click', () => {
+  const from = pickup.value.trim();
+  const to = destination.value.trim();
+  if (!from) {
+    statusText.textContent = 'First tap Use my precise location or enter your pickup area.';
+    pickup.focus();
+    return;
+  }
+  if (!to) {
+    statusText.textContent = 'Please choose or type a destination.';
+    destination.focus();
+    return;
+  }
+  document.getElementById('trip').textContent = `Demo comparison: ${from} → ${to}`;
+  results.style.display = 'block';
+  results.scrollIntoView({behavior:'smooth', block:'start'});
+});
+</script>
+</body>
+</html>
